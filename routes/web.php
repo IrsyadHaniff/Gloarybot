@@ -9,11 +9,8 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\Frontend\AuthController;
 
-/*
-|--------------------------------------------------------------------------
-| FRONTEND ROUTES
-|--------------------------------------------------------------------------
-*/
+
+//  FRONTEND ROUTES
 
 Route::get('/', function () {
     // Halaman utama frontend
@@ -25,11 +22,8 @@ Route::post('/login', [AuthController::class, 'login'])->name('frontend.login.po
 Route::post('/logout', [AuthController::class, 'logout'])->name('frontend.logout');
 Route::post('/register', [AuthController::class, 'register'])->name('frontend.register');
 
-/*
-|--------------------------------------------------------------------------
-| BACKEND ROUTES (/admin)
-|--------------------------------------------------------------------------
-*/
+
+//  BACKEND ROUTES (/admin)
 
 Route::prefix('admin')->group(function () {
     Route::get('/', function () {

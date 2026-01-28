@@ -23,8 +23,10 @@ class GeminiController extends Controller
             try {
                 $apiKey = env('GEMINI_API_KEY');
                 $apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+                // Menerima prompt user
                 $contents = $request->input('contents');
 
+                // Kirim ke Google Gemini API
                 $response = Http::post("{$apiUrl}?key={$apiKey}", [
                     'contents' => $contents
                 ]);
@@ -37,6 +39,7 @@ class GeminiController extends Controller
                     ], $response->status());
                 }
 
+                // Kirim response ke frontend
                 return response()->json($response->json(), 200);
             } catch (\Exception $e) {
                 return response()->json([

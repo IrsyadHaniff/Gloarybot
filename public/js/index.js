@@ -22,6 +22,11 @@ const createMsgElement = (content, ...classes) => {
     div.innerHTML = content;
     return div;
 };
+{
+    /* <div class="message user-message">
+    <p class="message-text"></p>
+</div> */
+}
 
 // Scroll to the bottom of the container
 const scrollToBottom = () =>
@@ -29,11 +34,11 @@ const scrollToBottom = () =>
 
 // Simulate typing effect for bot responses
 const typingEffect = (text, textElement, botMsgDiv) => {
-    textElement.textContent = "";
-    const words = text.split(" ");
+    textElement.textContent = ""; //Kosongkan (hapus "Tunggu bentar...")
+    const words = text.split(" "); //Pecah jadi array kata
     let wordIndex = 0;
 
-    // Set an interval to type each word
+    // Tampilkan kata per kata dengan interval
     typingInterval = setInterval(() => {
         if (wordIndex < words.length) {
             textElement.textContent +=
@@ -49,9 +54,10 @@ const typingEffect = (text, textElement, botMsgDiv) => {
 
 const generateRespone = async (botMsgDiv) => {
     const textElement = botMsgDiv.querySelector(".message-text");
+    // Menghentikan respone
     controller = new AbortController();
 
-    // Add user message and file data to the chat history
+    //  Mengingat percakapan
     chatHistory.push({
         role: "user",
         parts: [
@@ -68,18 +74,22 @@ const generateRespone = async (botMsgDiv) => {
     });
 
     try {
-        // Send the chat history to the API to get a response
+        // kirim request ke api dan menunggu respone nya
         const response = await fetch("/api/gemini", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 Accept: "application/json",
             },
+            // Kirim data ke API
             body: JSON.stringify({ contents: chatHistory }),
             signal: controller.signal,
         });
 
+        // Setelah dapat respone api convert ke JSON
         const data = await response.json();
+
+        // Cek apakah response berhasil
         // if (!response.ok) throw new Error(data.error.message);
         if (!response.ok) {
             const errorMsg =
@@ -89,10 +99,10 @@ const generateRespone = async (botMsgDiv) => {
             throw new Error(errorMsg);
         }
 
-        //proses the respone and display
+        // Mengambil jawaban dari respone
         const responseText = data.candidates[0].content.parts[0].text
-            .replace(/\*\*([^*]+)\*\*/g, "$1")
-            .trim();
+            .replace(/\*\*([^*]+)\*\*/g, "$1") //Hapus format bold **text**
+            .trim(); //Hapus spasi di awal/akhir
         typingEffect(responseText, textElement, botMsgDiv);
 
         chatHistory.push({ role: "model", parts: [{ text: responseText }] });
@@ -116,29 +126,10 @@ function escapeHtml(text) {
     return div.innerHTML;
 }
 
-// Function untuk add copy buttons
-// function addCopyButtons(container) {
-//     container.querySelectorAll(".copy-code-btn").forEach((btn) => {
-//         btn.addEventListener("click", () => {
-//             const codeBlock = btn.closest("pre").querySelector("code");
-//             const code = codeBlock.textContent;
-
-//             navigator.clipboard.writeText(code).then(() => {
-//                 btn.textContent = "Copied!";
-//                 btn.classList.add("copied");
-
-//                 setTimeout(() => {
-//                     btn.textContent = "Copy";
-//                     btn.classList.remove("copied");
-//                 }, 2000);
-//             });
-//         });
-//     });
-// }
-
 const handleFormSubmit = (e) => {
-    e.preventDefault();
-    const userMessage = promptInput.value.trim();
+    e.preventDefault(); // Mencegah refresh halaman
+    const userMessage = promptInput.value.trim(); // Ambil teks input
+    // cek apakah ada pesan dari user dan apakah bot sedang merespons
     if (!userMessage || document.body.classList.contains("bot-responding"))
         return;
 
@@ -155,6 +146,7 @@ const handleFormSubmit = (e) => {
     // handle userChat dan add ke html
     const userMsgHTML = `<p class="message-text"></p>
     ${
+        // Mengecek apakah user mengirim file
         userData.file.data
             ? userData.file.isImage
                 ? `<img src="data:${userData.file.mime_type};base64,${userData.file.data}" class="img-attachment" />`
@@ -162,7 +154,9 @@ const handleFormSubmit = (e) => {
             : ""
     }
     `;
+    // Tampilkan pesan user di chat
     const userMsgDiv = createMsgElement(userMsgHTML, "user-message");
+    // Cari class, setelah itu isi dengan teks yang user ketik
     userMsgDiv.querySelector(".message-text").textContent = userMessage;
     chatContainer.appendChild(userMsgDiv);
     scrollToBottom();
